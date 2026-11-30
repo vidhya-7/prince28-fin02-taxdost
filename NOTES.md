@@ -443,3 +443,139 @@ Two documents returned more than the allowed 8 section values. The Pydantic vali
 **Answer:** ITR-1 is intended for eligible individual taxpayers meeting the applicable income and income-source conditions. For AY 2026-27, the source lists a total-income limit of Rs. 50 lakh and exclusions such as business or professional income, short-term capital gains, certain foreign income or assets, and other specified cases. Eligibility must be checked against all applicable conditions.
 
 **Source:** 1. What are the types of income that shall not form part of ITR-1 form? — Pages 1–3.
+
+### Q4. Rs 9 lakh salary, Rs 1.2 lakh rent in Chennai, Rs 50k PPF: which regime is better for FY 2025-26?
+
+**Answer:** The exact comparison cannot be determined from these details alone. The HRA exemption calculation requires the employee's basic salary, HRA received and actual rent paid. The old-regime deductions and applicable tax slabs must also be included in the comparison. The corpus contains relevant information about HRA, PPF, deductions and rebate, but the available details are insufficient for a reliable final computation.
+
+**Sources:**
+- Income-from-salary — Page 2 (HRA exemption)
+- Income-from-salary — Page 5 (PPF)
+- Various Deductions under the Income-tax Act — Pages 13–14 (Section 80C)
+- Various Deductions under the Income-tax Act — Page 20 (Section 87A)
+
+### Q5. Compare HRA under the old and new tax regimes.
+
+**Answer:** Under the old regime, eligible employees can claim HRA exemption under Section 10(13A), calculated using the prescribed limits. The exemption is not available under the new tax regime. For Chennai, the document lists the 50% salary limit for the HRA calculation.
+
+**Source:** Income-from-salary — Page 2.
+
+### Q6. Has my refund been credited?
+
+**Answer:** Not in my corpus. The corpus does not contain an individual's live refund or bank-credit status. This requires checking the taxpayer's account on the Income Tax e-Filing portal.
+
+**Source:** Not in my corpus for an individual's actual refund-credit status.
+
+### Q7. What details should I check in Form 16 before filing ITR?
+
+**Answer:** Not in my corpus as a complete Form 16 checking checklist. The corpus contains salary and tax-related information, but it does not provide a dedicated Form 16 verification checklist.
+
+**Related source:** Income-from-salary — Pages 1–2.
+
+### Q8. Employer TDS in Form 16 differs from AIS. What should I do?
+
+**Answer:** Compare the TDS information in AIS and Form 26AS with the employer's records. If there is a TDS mismatch, contact the employer/deductor and request correction through a revised TDS return, where applicable. Check the relevant tax-credit mismatch details as well.
+
+**Sources:**
+- FAQs on AIS (Annual Information Statement) — Pages 1–3
+- View Tax Credit Mismatch FAQs — Page 1.
+
+### Q9. What proofs should I keep for old-regime deductions?
+
+**Answer:** Keep supporting documents for the deductions claimed, such as eligible insurance premium receipts, PPF contribution records, provident fund contributions, tuition fee receipts, medical insurance receipts and eligible donation receipts. The exact proof depends on the deduction claimed.
+
+**Sources:**
+- Various Deductions under the Income-tax Act — Pages 13–17
+- Income-from-salary — Page 5 (Provident Fund).
+
+### Q10. I have salary income and savings account interest. Which ITR form can I use?
+
+**Answer:** ITR-1 may be used by a resident individual meeting the eligibility conditions, including total income not exceeding ₹50 lakh and eligible income from salary and savings account interest. Other exclusions and conditions must also be checked.
+
+**Sources:**
+- File ITR-1 (Sahaj) Online User Manual — Page 1
+- ITR-1 FAQ — Pages 1–3.
+
+## D11 · Chunking: two strategies
+
+<!-- chunks:start -->
+| | fixed | structure |
+|---|---|---|
+| Documents | 27 | 27 |
+| Chunks | 458 | 528 |
+| Parents (bigger context) | 0 | 148 |
+| Tokens in all chunks | 178,465 | 164,636 |
+| Smallest | 79 | 21 |
+| 10% are below | 397 | 98 |
+| Median | 399 | 357 |
+| 90% are below | 399 | 406 |
+| Largest | 399 | 1,185 |
+| Tiny (under 20 tokens) | 0 | 0 |
+| Over the limit | 0 | 65 |
+| Exact duplicates | 0 | 20 |
+| Document with most chunks | Treatment of income from different sourc (26%) | Treatment of income from different sourc (24%) |
+| of kind `list` | 0 | 4 |
+| of kind `table` | 0 | 199 |
+| of kind `text` | 458 | 325 |
+
+Chunk limit: 400 tokens. Histogram (tokens: chunks):
+
+```
+fixed
+       0-49                                0
+      50-99                                3
+    100-199                                5
+    200-299 #                              9
+    300-399 ############################## 441
+    400-599                                0
+    600-999                                0
+      1000+                                0
+structure
+       0-49 #                              11
+      50-99 ####                           42
+    100-199 #######                        70
+    200-299 ######                         55
+    300-399 ############################## 282
+    400-599 ######                         58
+    600-999 #                              5
+      1000+ #                              5
+```
+<!-- chunks:end -->
+
+## Chunking strategy decision
+
+**Selected strategy: `structure`**
+
+Reasons:
+- Preserves document sections and heading context.
+- Supports table-aware chunking, which is important for tax information.
+- Provides parent chunks for additional context during retrieval.
+- Fixed chunking frequently cuts across tables and sections.
+
+Trade-offs:
+- 65 structure chunks exceed the 400-token target.
+- 20 exact duplicate chunks need further investigation.
+- Some sampled chunks still need quality improvements.
+
+We will use `structure` as the default strategy and monitor chunk size and retrieval quality.
+
+### D11 · My decision
+
+Spot checks (5 per strategy, seed 11). For each: could it answer a question on its own?
+
+| # | Strategy | Document, page | Tokens | Makes sense alone? | Problem |
+|---|---|---|---:|---|---|
+| 1 | structure | ITR-1 User Manual, p.1 | 88 | Yes | Complete overview; no major issue |
+| 2 | structure | Treatment of income from different sources, p.14 | 197 | Yes | Table rows preserved |
+| 3 | structure | Treatment of income from different sources, p.14 | 375 | Partly | Table content classified as text; content appears cut off |
+| 4 | structure | Treatment of income from different sources, p.20 | 536 | Partly | Large table exceeds 400-token target and ends mid-content |
+| 5 | structure | Treatment of income from different sources, p.37 | 731 | Partly | Large table chunk; content appears cut off |
+| 6 | fixed | Various Deductions under the Income-tax Act, p.18 | 398 | Partly | Starts mid-sentence; section context is missing |
+| 7 | fixed | Deductions, p.1 | 399 | Partly | Starts mid-section without a heading |
+| 8 | fixed | Treatment of income from different sources, p.14 | 399 | Partly | Cuts through a table and section |
+| 9 | fixed | Treatment of income from different sources, p.31 | 399 | Partly | Starts in the middle of a list |
+| 10 | fixed | Treatment of income from different sources, p.34 | 399 | Partly | Starts mid-sentence and table content is cut off |
+
+- The chunk that holds the answer to my question 1 ("What is the standard deduction for salaried employees under the new regime?"): structure chunk ___ (page ___), fixed chunk ___ . Which one would I rather show the model? **To be completed after checking Neon.**
+- I chose the **structure** strategy because it produced 199 table chunks and preserved more document context in the spot checks, while fixed chunks frequently started mid-sentence or split tables.
+- Chunk size: **400 tokens**, because it gives a manageable target for retrieval while allowing structure-aware chunks to exceed the limit when preserving complete tables or sections is more useful.
