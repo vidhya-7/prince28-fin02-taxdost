@@ -501,22 +501,22 @@ Two documents returned more than the allowed 8 section values. The Pydantic vali
 <!-- chunks:start -->
 | | fixed | structure |
 |---|---|---|
-| Documents | 27 | 27 |
-| Chunks | 458 | 528 |
-| Parents (bigger context) | 0 | 148 |
-| Tokens in all chunks | 178,465 | 164,636 |
+| Documents | 27 | 28 |
+| Chunks | 458 | 575 |
+| Parents (bigger context) | 0 | 163 |
+| Tokens in all chunks | 178,465 | 181,540 |
 | Smallest | 79 | 21 |
-| 10% are below | 397 | 98 |
-| Median | 399 | 357 |
+| 10% are below | 397 | 107 |
+| Median | 399 | 361 |
 | 90% are below | 399 | 406 |
 | Largest | 399 | 1,185 |
 | Tiny (under 20 tokens) | 0 | 0 |
-| Over the limit | 0 | 65 |
-| Exact duplicates | 0 | 20 |
-| Document with most chunks | Treatment of income from different sourc (26%) | Treatment of income from different sourc (24%) |
+| Over the limit | 0 | 69 |
+| Exact duplicates | 0 | 67 |
+| Document with most chunks | Treatment of income from different sourc (26%) | Treatment of income from different sourc (22%) |
 | of kind `list` | 0 | 4 |
-| of kind `table` | 0 | 199 |
-| of kind `text` | 458 | 325 |
+| of kind `table` | 0 | 233 |
+| of kind `text` | 458 | 338 |
 
 Chunk limit: 400 tokens. Histogram (tokens: chunks):
 
@@ -533,12 +533,12 @@ fixed
 structure
        0-49 #                              11
       50-99 ####                           42
-    100-199 #######                        70
-    200-299 ######                         55
-    300-399 ############################## 282
-    400-599 ######                         58
-    600-999 #                              5
-      1000+ #                              5
+    100-199 #######                        73
+    200-299 ######                         62
+    300-399 ############################## 314
+    400-599 ######                         61
+    600-999 #                              6
+      1000+ #                              6
 ```
 <!-- chunks:end -->
 
@@ -576,6 +576,6 @@ Spot checks (5 per strategy, seed 11). For each: could it answer a question on i
 | 9 | fixed | Treatment of income from different sources, p.31 | 399 | Partly | Starts in the middle of a list |
 | 10 | fixed | Treatment of income from different sources, p.34 | 399 | Partly | Starts mid-sentence and table content is cut off |
 
-- The chunk that holds the answer to my question 1 ("What is the standard deduction for salaried employees under the new regime?"): structure chunk ___ (page ___), fixed chunk ___ . Which one would I rather show the model? **To be completed after checking Neon.**
+- The chunk that holds the answer to my question 1 ("What is the standard deduction for salaried employees under the new regime?"): structure chunk 299 (page 3), fixed chunk 862 (page 3). I would rather show the model the structure chunk because it preserves better document context.
 - I chose the **structure** strategy because it produced 199 table chunks and preserved more document context in the spot checks, while fixed chunks frequently started mid-sentence or split tables.
 - Chunk size: **400 tokens**, because it gives a manageable target for retrieval while allowing structure-aware chunks to exceed the limit when preserving complete tables or sections is more useful.
