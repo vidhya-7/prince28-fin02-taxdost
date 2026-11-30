@@ -419,3 +419,27 @@ Two documents returned more than the allowed 8 section values. The Pydantic vali
 ### Live ingestion
 - TaxDost on Render: 5 of 5 documents done, 0 failed. 74 pages processed in 27 seconds.
 - A request without the token gets status 401.
+
+## Answer key
+
+### Q1. What is the standard deduction for salaried employees under the new regime?
+
+**Answer:** Up to Rs. 75,000 or the amount of salary, whichever is lower.
+
+**Source:** Deductions allowable to tax payer — Page 2.
+
+### Q2. Which section of the Income-tax Act, 2025 corresponds to old Section 80C?
+
+**Answer:** The corpus contains information about old Section 80C, but the corresponding provision in the Income-tax Act, 2025 is not in my corpus. I cannot verify the new section number.
+
+**Sources:**
+- Deductions — Pages 1–3.
+- Various Deductions under the Income-tax Act — Pages 13–14.
+
+**Status:** New Act section mapping not found in my corpus.
+
+### Q3. Who can file ITR-1?
+
+**Answer:** ITR-1 is intended for eligible individual taxpayers meeting the applicable income and income-source conditions. For AY 2026-27, the source lists a total-income limit of Rs. 50 lakh and exclusions such as business or professional income, short-term capital gains, certain foreign income or assets, and other specified cases. Eligibility must be checked against all applicable conditions.
+
+**Source:** 1. What are the types of income that shall not form part of ITR-1 form? — Pages 1–3.
