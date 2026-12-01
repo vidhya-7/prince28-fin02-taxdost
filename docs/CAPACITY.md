@@ -49,3 +49,20 @@ Assumptions: 4 characters per token, 400-token chunks, 768-dimension embeddings 
 
    Embedding cost, vector storage and text storage will increase approximately 10 times.
    I will need more database storage and may need to optimize chunking and indexing.
+
+## Vectors (Day 12)
+
+<!-- vectors:start -->
+Measured today: 575 chunks from 189 pages = 3.0 chunks per page, 181,540 tokens.
+
+| | Today | Full target (6,000 pages) |
+|---|---|---|
+| Chunks | 575 | 18,254 |
+| Vectors at 768 numbers | 1.8 MB | 56.1 MB |
+| The same at 3072 numbers | 7.1 MB | 224.3 MB |
+| The same at 256 numbers | 0.6 MB | 18.7 MB |
+| Embedding everything once, list price | Rs 2.59 | Rs 82.13 |
+
+Rule: memory = chunks x numbers per vector x 4 bytes. Allow the same again for the index.
+For 1,000,000 chunks at 768 numbers: 3.1 GB of vectors.
+<!-- vectors:end -->
