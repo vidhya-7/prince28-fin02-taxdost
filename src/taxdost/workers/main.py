@@ -13,10 +13,11 @@ from taxdost.config import Settings, get_settings
 from taxdost.db.ingest_jobs import IngestRepository
 from taxdost.db.llm_calls import make_recorder
 from taxdost.db.session import make_engine, make_sessionmaker
+from taxdost.ingest.embed import TokenPace, build_embedder
 from taxdost.ingest.fetch import make_client
 from taxdost.llm.doc_meta import DocMeta
 from taxdost.llm.gateway import build_gateway
-from taxdost.llm.prompts import find_prompt_versions, load_prompt
+from taxdost.llm.prompts import latest, read_prompt
 from taxdost.logging_setup import setup_logging
 from taxdost.workers.ingest import Pace, ingest_document
 from taxdost.workers.queue import Queue, redis_settings
@@ -35,15 +36,18 @@ async def startup(ctx: dict) -> None:
     ctx["gateway"] = build_gateway(settings, make_recorder(ctx["sessionmaker"]))
     ctx["http"] = make_client(2)
     ctx["pace"] = Pace(settings.ingest_rpm)
+    ctx["embedder"] = build_embedder(settings)  # None without a key
+    ctx["embed_pace"] = TokenPace(settings.embed_tpm)
+    if ctx["embedder"] is None:
+        logger.warning("no embedding key: documents are chunked, not embedded")
     ctx["extract"] = None
     if ctx["gateway"].providers:
-        versions = find_prompt_versions("extract", settings.prompts_dir)
-        if not versions:
+        try:
+            version = latest(settings.prompts_dir, "extract")
+        except FileNotFoundError:
             logger.warning("no prompts/extract_v*.md: documents are parsed, not extracted")
         else:
-            selected = versions[-1]
-            version = int(selected.stem.rsplit("_v", 1)[1])
-            prompt = load_prompt("extract", version, settings.prompts_dir)
+            prompt = read_prompt(settings.prompts_dir, version)
             ctx["extract"] = {
                 "schema": DocMeta,
                 "prompt": prompt,
@@ -58,6 +62,8 @@ async def startup(ctx: dict) -> None:
 
 async def shutdown(ctx: dict) -> None:
     await ctx["http"].aclose()
+    if hasattr(ctx.get("embedder"), "aclose"):
+        await ctx["embedder"].aclose()
     await ctx["engine"].dispose()
 
 

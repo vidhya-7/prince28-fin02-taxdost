@@ -579,3 +579,47 @@ Spot checks (5 per strategy, seed 11). For each: could it answer a question on i
 - The chunk that holds the answer to my question 1 ("What is the standard deduction for salaried employees under the new regime?"): structure chunk 299 (page 3), fixed chunk 862 (page 3). I would rather show the model the structure chunk because it preserves better document context.
 - I chose the **structure** strategy because it produced 199 table chunks and preserved more document context in the spot checks, while fixed chunks frequently started mid-sentence or split tables.
 - Chunk size: **400 tokens**, because it gives a manageable target for retrieval while allowing structure-aware chunks to exceed the limit when preserving complete tables or sections is more useful.
+
+# DAY 12
+
+Full embedding run:
+508 chunks, 160 cached, 348 newly embedded.
+tokens=115,244, requests=22, seconds=270.
+
+Cache verification:
+508 chunks, 508 cached, 0 to embed.
+embedded=0, tokens=0, requests=0.
+
+## D12 · Embedding models compared
+
+<!-- embeddings:start -->
+| Model @ size | Hit@5 | MRR | Vectors | MB | ms per question | Best score: answerable (median) | unanswerable (max) |
+|---|---|---|---|---|---|---|---|
+| gemini-embedding-001 @ 768 | 11% | 0.03 | 575 | 1.8 | 199 | 0.73 | 0.60 |
+| gemini-embedding-2 @ 768 | 11% | 0.11 | 575 | 1.8 | 170 | 0.77 | 0.68 |
+
+Rank of the first right chunk for every question (- = not in the top 20):
+
+| # | Question | gemini-embedding-001 @ 768 | gemini-embedding-2 @ 768 |
+|---|---|---|---|
+| 1 | What is the standard deduction for salaried employees under the new re | - | - |
+| 2 | Which section of the Income-tax Act 2025 corresponds to old Section 80 | - | - |
+| 3 | Who can file ITR-1? | - | - |
+| 4 | I earn Rs 9 lakh, pay Rs 1.2 lakh rent in Chennai and invest Rs 50,000 | - | - |
+| 5 | Compare how HRA is treated in the old and new regimes. | - | - |
+| 6 | What details should I check in my Form 16 before filing my ITR? | - | - |
+| 7 | My employer's TDS amount in Form 16 is different from the amount shown | 4 | 1 |
+| 8 | What proofs should I keep ready to claim deductions under the old tax  | - | - |
+| 9 | I earn salary and also receive interest from my savings account. Which | - | - |
+<!-- embeddings:end -->
+
+### D12 · Embeddings
+
+- First full run: 508 chunk texts, 22 requests, 4.5 min. Second run: embedded=0 requests=0 (the cache hit).
+- I retained gemini-embedding-001 at 768 dimensions. Both models achieved the same Hit@5 (11%). Gemini Embedding 2 had a higher MRR (0.11 against 0.03), but I have not established a cost advantage to justify switching.
+- A question both models got wrong: "TO BE VERIFIED".
+- Best score of my unanswerable question 6: TO BE VERIFIED. Lowest best score of an answerable one: TO BE VERIFIED.
+
+### One thing that went wrong today, and how I fixed it
+
+The Gemini API returned HTTP 429 because I exceeded the free-tier quota while comparing the optional 256-dimensional model. I kept the two completed model comparisons and skipped the optional comparison rather than enabling paid billing.
