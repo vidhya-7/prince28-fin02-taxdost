@@ -623,3 +623,42 @@ Rank of the first right chunk for every question (- = not in the top 20):
 ### One thing that went wrong today, and how I fixed it
 
 The Gemini API returned HTTP 429 because I exceeded the free-tier quota while comparing the optional 256-dimensional model. I kept the two completed model comparisons and skipped the optional comparison rather than enabling paid billing.
+
+## D13 · The index: recall against speed
+
+<!-- index:start -->
+575 vectors, 50 queries, k = 10.
+
+| Search | recall@10 | p95 ms | median ms |
+|---|---|---|---|
+| Exact (no index) | 100% | 225.6 | 81.4 |
+| HNSW, ef_search = 10 | 100% | 99.3 | 77.8 |
+| HNSW, ef_search = 40 | 100% | 126.8 | 80.9 |
+| HNSW, ef_search = 100 | 100% | 101.9 | 75.9 |
+
+EXPLAIN ANALYZE (ef_search = 10):
+
+```
+Limit  (cost=144.72..210.86 rows=10 width=12) (actual time=0.210..0.252 rows=10.00 loops=1)
+  Buffers: shared hit=157
+  ->  Index Scan using ix_chunks_embedding_hnsw on chunks  (cost=144.72..2492.81 rows=355 width=12) (actual time=0.209..0.250 rows=10.00 loops=1)
+        Order By: (embedding <=> '[...]'::vector)
+        Filter: ((embedding IS NOT NULL) AND ((strategy)::text = 'structure'::text))
+        Index Searches: 1
+        Buffers: shared hit=157
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.127 ms
+Execution Time: 0.289 ms
+```
+<!-- index:end -->
+### D13 · Search
+
+- Question 1: the page from my Answer key is at rank **3** (score **0.7597**). Top score of question 6 (unanswerable): **0.6061**
+- A filter I tried: `?doc_kind=guideline` → **5 results**
+- ef_search I keep: **10**, because it gave **100% recall@10** with the lowest p95 latency (**99.3 ms**) in my index benchmark.
+- Live: `/v1/search` on my live URL answered in **___ s (awake)**
+
+### One thing that went wrong today, and how I fixed it
+
+The ingestion worker had an incorrect import path: `taxdost.ingest.parse`. I checked the project structure and corrected it to `taxdost.parse`. After fixing the import, the tests passed.
